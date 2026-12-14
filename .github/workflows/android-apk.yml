@@ -14,8 +14,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout app
         uses: actions/checkout@v4
+
+      - name: Checkout llama.cpp v1.1.1
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: v1.1.1
+          path: third_party/llama.cpp
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -23,18 +30,25 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Android SDK, NDK and CMake
+        uses: android-actions/setup-android@v3
         with:
-          gradle-version: "8.9"
+          packages: |
+            ndk;29.0.13113456
+            cmake;3.31.6
 
-      - name: Build debug APK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Build ARM64 debug APK with llama.cpp
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: qwen4-phone-debug-apk
+          name: qwen4-phone-native-arm64-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
